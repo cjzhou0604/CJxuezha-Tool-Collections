@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cjxuezha的百宝库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        .header {
+            height: 60px;
+            background-color: #333;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.5em;
+        }
+
+        .intro {
+            padding: 20px;
+            text-align: center;
+            background-color: #f0f0f0;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            padding: 0 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .filter-select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .add-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .add-btn:hover {
+            background-color: #45a049;
+        }
+
+        .tools-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+            padding: 0 20px 40px;
+        }
+
+        .tool-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .tool-title {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: #2196F3;
+            cursor: pointer;
+        }
+
+        .tool-title:hover {
+            text-decoration: underline;
+        }
+
+        .tool-desc {
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .tool-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            background-color: #e0e0e0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+
+        .card-actions {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-btn, .delete-btn {
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .edit-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .delete-btn:hover {
+            background-color: #ffebee;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .save-btn, .cancel-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .save-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .cancel-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background-color: #45a049;
+        }
+
+        .cancel-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        @media (max-width: 768px) {
+            .tools-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box, .filter-select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>cjxuezha的百宝库</h1>
+        <button class="add-btn" id="addBtn">添加新词条</button>
+    </div>
+    
+    <div class="intro">
+        <p>欢迎来到cjxuezha的百宝库！这里收集了各种实用工具，帮助您提高工作效率和生活品质。</p>
+    </div>
+    
+    <div class="controls">
+        <input type="text" class="search-box" id="searchBox" placeholder="搜索工具...">
+        <select class="filter-select" id="filterSelect">
+            <option value="">所有标签</option>
+        </select>
+    </div>
+    
+    <div class="tools-container" id="toolsContainer">
+        <!-- 工具卡片将通过JavaScript动态生成 -->
+    </div>
+    
+    <!-- 添加/编辑工具模态框 -->
+    <div class="modal" id="toolModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">添加新词条</h2>
+            <form id="toolForm">
+                <div class="form-group">
+                    <label for="toolName">工具名称:</label>
+                    <input type="text" id="toolName" required>
+                </div>
+                <div class="form-group">
+                    <label for="toolDesc">工具简介:</label>
+                    <textarea id="toolDesc" placeholder="可选"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="toolTags">标签:</label>
+                    <input type="text" id="toolTags" placeholder="用逗号分隔多个标签">
+                </div>
+                <div class="form-group">
+                    <label for="toolLink">外部链接:</label>
+                    <input type="url" id="toolLink" placeholder="https://example.com">
+                </div>
+                <input type="hidden" id="toolId">
+                <div class="modal-buttons">
+                    <button type="button" class="cancel-btn" id="cancelBtn">取消</button>
+                    <button type="submit" class="save-btn" id="saveBtn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 删除确认模态框 -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <h2>确认删除</h2>
+            <p>您确定要删除这个工具吗？此操作不可撤销。</p>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="deleteCancelBtn">取消</button>
+                <button type="button" class="save-btn" id="confirmDeleteBtn">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 工具数据存储
+        let toolsData = JSON.parse(localStorage.getItem('cjxuezhaTools')) || [
+            {
+                id: 1,
+                name: "GitHub",
+                description: "全球最大的代码托管平台，支持版本控制和协作开发",
+                tags: ["开发工具", "版本控制"],
+                link: "https://github.com"
+            }
+        ];
+
+        // 当前编辑的工具ID
+        let currentEditId = null;
+
+        // DOM元素
+        const toolsContainer = document.getElementById('toolsContainer');
+        const searchBox = document.getElementById('searchBox');
+        const filterSelect = document.getElementById('filterSelect');
+        const addBtn = document.getElementById('addBtn');
+        const toolModal = document.getElementById('toolModal');
+        const deleteModal = document.getElementById('deleteModal');
+        const toolForm = document.getElementById('toolForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const toolName = document.getElementById('toolName');
+        const toolDesc = document.getElementById('toolDesc');
+        const toolTags = document.getElementById('toolTags');
+        const toolLink = document.getElementById('toolLink');
+        const toolId = document.getElementById('toolId');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const deleteCancelBtn = document.getElementById('deleteCancelBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+        // 获取所有唯一标签
+        function getAllTags() {
+            const allTags = new Set();
+            toolsData.forEach(tool => {
+                tool.tags.forEach(tag => allTags.add(tag));
+            });
+            return Array.from(allTags).sort();
+        }
+
+        // 更新筛选器选项
+        function updateFilterOptions() {
+            const tags = getAllTags();
+            filterSelect.innerHTML = '<option value="">所有标签</option>';
+            
+            tags.forEach(tag => {
+                const option = document.createElement('option');
+                option.value = tag;
+                option.textContent = tag;
+                filterSelect.appendChild(option);
+            });
+        }
+
+        // 渲染工具卡片
+        function renderTools(tools = toolsData) {
+            toolsContainer.innerHTML = '';
+            
+            tools.forEach(tool => {
+                const card = document.createElement('div');
+                card.className = 'tool-card';
+                
+                // 如果简介为空，不显示简介元素
+                const descHtml = tool.description ? `<div class="tool-desc">${tool.description}</div>` : '';
+                
+                card.innerHTML = `
+                    <div class="card-actions">
+                        <button class="edit-btn" data-id="${tool.id}">编辑</button>
+                        <button class="delete-btn" data-id="${tool.id}">删除</button>
+                    </div>
+                    <div class="tool-title" onclick="openLink('${tool.link}')">${tool.name}</div>
+                    ${descHtml}
+                    <div class="tool-tags">
+                        ${tool.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                `;
+                toolsContainer.appendChild(card);
+            });
+            
+            // 添加编辑按钮事件
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => openEditModal(btn.dataset.id));
+            });
+            
+            // 添加删除按钮事件
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => openDeleteModal(btn.dataset.id));
+            });
+        }
+
+        // 打开链接
+        function openLink(url) {
+            if (url) {
+                window.open(url, '_blank');
+            }
+        }
+
+        // 打开编辑模态框
+        function openEditModal(id) {
+            const tool = toolsData.find(t => t.id == id);
+            if (tool) {
+                currentEditId = tool.id;
+                modalTitle.textContent = '编辑词条';
+                toolName.value = tool.name;
+                toolDesc.value = tool.description || '';
+                toolTags.value = tool.tags.join(', ');
+                toolLink.value = tool.link;
+                toolId.value = tool.id;
+                toolModal.style.display = 'flex';
+            }
+        }
+
+        // 打开删除模态框
+        function openDeleteModal(id) {
+            currentEditId = id;
+            deleteModal.style.display = 'flex';
+        }
+
+        // 添加新工具
+        function addNewTool() {
+            currentEditId = null;
+            modalTitle.textContent = '添加新词条';
+            toolForm.reset();
+            toolId.value = '';
+            toolModal.style.display = 'flex';
+        }
+
+        // 保存工具
+        function saveTool(e) {
+            e.preventDefault();
+            
+            const name = toolName.value.trim();
+            const description = toolDesc.value.trim();
+            const tags = toolTags.value.split(',').map(tag => tag.trim()).filter(tag => tag);
+            const link = toolLink.value.trim();
+            const id = toolId.value ? parseInt(toolId.value) : Date.now();
+            
+            if (!name) {
+                alert('请填写工具名称');
+                return;
+            }
+            
+            if (currentEditId) {
+                // 编辑现有工具
+                const index = toolsData.findIndex(t => t.id == currentEditId);
+                if (index !== -1) {
+                    toolsData[index] = { id, name, description, tags, link };
+                }
+            } else {
+                // 添加新工具
+                toolsData.push({ id, name, description, tags, link });
+            }
+            
+            localStorage.setItem('cjxuezhaTools', JSON.stringify(toolsData));
+            updateFilterOptions();
+            renderTools();
+            closeModal();
+        }
+
+        // 删除工具
+        function deleteTool() {
+            toolsData = toolsData.filter(t => t.id != currentEditId);
+            localStorage.setItem('cjxuezhaTools', JSON.stringify(toolsData));
+            updateFilterOptions();
+            renderTools();
+            closeDeleteModal();
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            toolModal.style.display = 'none';
+        }
+
+        // 关闭删除模态框
+        function closeDeleteModal() {
+            deleteModal.style.display = 'none';
+        }
+
+        // 过滤工具
+        function filterTools() {
+            const searchTerm = searchBox.value.toLowerCase();
+            const selectedTag = filterSelect.value;
+            
+            const filtered = toolsData.filter(tool => {
+                const matchesSearch = 
+                    tool.name.toLowerCase().includes(searchTerm) || 
+                    tool.description.toLowerCase().includes(searchTerm) ||
+                    tool.tags.some(tag => tag.toLowerCase().includes(searchTerm));
+                
+                const matchesTag = !selectedTag || tool.tags.includes(selectedTag);
+                
+                return matchesSearch && matchesTag;
+            });
+            
+            renderTools(filtered);
+        }
+
+        // 初始化页面
+        function init() {
+            updateFilterOptions();
+            renderTools();
+            
+            // 事件监听器
+            addBtn.addEventListener('click', addNewTool);
+            toolForm.addEventListener('submit', saveTool);
+            cancelBtn.addEventListener('click', closeModal);
+            deleteCancelBtn.addEventListener('click', closeDeleteModal);
+            confirmDeleteBtn.addEventListener('click', deleteTool);
+            
+            searchBox.addEventListener('input', filterTools);
+            filterSelect.addEventListener('change', filterTools);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+
